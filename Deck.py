@@ -39,6 +39,7 @@ class Deck:
             return self.cards.pop()
         except IndexError:
             self.cards = self._generate_deck()
+            shuffle(self.cards)
             return self.cards.pop()
 
     def __len__(self):

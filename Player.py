@@ -14,7 +14,12 @@ class AbstractPlayer(ABC):
         self.name = ''
 
     def change_points(self):
-        self.full_points = sum([card.points for card in self.cards])
+        total = sum([card.points for card in self.cards])
+        aces = sum([card.rank == 'ace' for card in self.cards])
+        while aces and total > 21:
+            total -= 10
+            aces -= 1
+        self.full_points = total
 
     def take_card(self, card):
         self.cards.append(card)
@@ -53,13 +58,14 @@ class Player(AbstractPlayer):
 
     def change_bet(self, max_bet, min_bet):
         while True:
-            # TODO: int
-            value = int(input("Make your bet: "))
-            # TODO: >= min_bet
-            if value <= max_bet and value > min_bet:
-                self.bet = value
-                self.money -= self.bet
-                break
+            try:
+                value = int(input("Make your bet: "))
+                if value <= max_bet and value >= min_bet:
+                    self.bet = value
+                    self.money -= self.bet
+                    break
+            except ValueError:
+                print("Bet must be digit!")
         print("Your bet is", self.bet)
 
     def ask_card(self):
