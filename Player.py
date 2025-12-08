@@ -10,7 +10,7 @@ class AbstractPlayer(ABC):
         self.cards = []
         self.bet = 0
         self.full_points = 0
-        self.money = 100
+        self.money = 50
         self.name = ''
 
     def change_points(self):
@@ -60,13 +60,14 @@ class Player(AbstractPlayer):
         while True:
             try:
                 value = int(input("Make your bet: "))
-                if value <= max_bet and value >= min_bet:
+                if value <= max_bet and value >= min_bet and value <= self.money:
                     self.bet = value
                     self.money -= self.bet
                     break
             except ValueError:
                 print("Bet must be digit!")
-        print("Your bet is", self.bet)
+        # print("Your bet is", self.bet)
+        print("Your bet is", self.bet, ", money:", self.money)
 
     def ask_card(self):
         # TODO: int
@@ -82,8 +83,11 @@ class Bot(AbstractPlayer):
 
     def change_bet(self, max_bet, min_bet):
         self.bet = random.randint(min_bet, max_bet)
+        if self.bet >= self.money:
+            self.bet == self.money
         self.money -= self.bet
-        print(self, "give: ", self.bet)
+        # print(self, "give: ", self.bet)
+        print(self, "give: ", self.bet, "money:", self.money)
 
     def ask_card(self):
         if self.full_points < self.max_points:

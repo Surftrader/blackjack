@@ -1,18 +1,12 @@
-from Deck import Deck
 from Game import Game
-from Player import Bot
 
 
 if __name__ == '__main__':
+    try:
+        g = Game()
+        g.start_game()
 
-    g = Game()
-    g.start_game()
-
-    print("Money", g.player.money)
-    print("\n\nDONE")
-
-    # for pl in g.players:
-    #     pl.print_cards()
-    #     if isinstance(pl, Bot):
-    #         print("Max points:", pl.max_points)
-    #     print("##########")
+        print("Money", g.player.money)
+        print("\n\nDONE")
+    except KeyboardInterrupt:
+        print("\nThe Game was interrupted by player!")

@@ -19,7 +19,6 @@ class Game:
 
     @staticmethod
     def _ask_starting(message):
-        # TODO: any value
         while True:
             choice = input(message)
             if choice == 'n':
@@ -28,11 +27,15 @@ class Game:
                 return True
 
     def _launching(self):
-        # TODO: try int
         while True:
-            bots_count = int(input('Hello, write bots count: '))
-            if bots_count <= self.max_pl_count - 1:
-                break
+            try:
+                print("The number of bots must be from 1 to 3")
+                bots_count = int(input('Hello, write bots count: '))
+                if bots_count <= self.max_pl_count - 1:
+                    break
+            except ValueError:
+                continue
+
         self.all_players_count = bots_count + 1
 
         for i in range(bots_count):
@@ -74,51 +77,60 @@ class Game:
         self.players.remove(player)
 
     def ask_cards(self):
-        for player in self.players:
+        for player in self.players.copy():
 
             while player.ask_card():
                 card = self.deck.get_card()
                 player.take_card(card)
 
                 is_stop = self.check_stop(player)
-                if is_stop:
-                    if player.full_points > 21 or isinstance(player, Player.Player):
-                        self.remove_player(player)
-                    break
 
                 if isinstance(player, Player.Player):
                     player.print_cards()
+                if is_stop:
+                    if player.full_points > 21:
+                        print(f"{player.name} has an excess of points!")
+                        break
+                    elif player.full_points == 21:
+                        break
 
     def check_winner(self):
-        if self.dealer.full_points > 21:
+        dealer_points = self.dealer.full_points
+
+        def print_result(player, result_key_user, result_key_bot):
+            if isinstance(player, Player.Player):
+                print(result_key_user)
+            else:
+                print(MESSAGES.get(result_key_bot).format(player))
+
+        if dealer_points > 21:
             # all win
             print("Dealer is fall! All players in game are win!")
             for winner in self.players:
-                winner.money += winner.bet * 2
+                if winner.full_points <= 21:
+                    winner.money += winner.bet * 2
+                else:
+                    print_result(winner, "You lose!", "lose")
+            return
 
-        else:
-            for player in self.players:
-                if player.full_points == self.dealer.full_points:
-                    player.money += player.bet
-                    print(MESSAGES.get("eq").format(
-                        player=player,
-                        points=player.full_points))
-                elif player.full_points > self.dealer.full_points:
-                    player.money += player.bet * 2
-                    if isinstance(player, Player.Bot):
-                        print(MESSAGES.get("win").format(player))
-                    elif isinstance(player, Player.Player):
-                        print("You are win!")
-                    # check with each player
-                elif player.full_points < self.dealer.full_points:
-                    if isinstance(player, Player.Bot):
-                        print(MESSAGES.get("lose").format(player))
-                    elif isinstance(player, Player.Player):
-                        print("You are lose!")
+        for player in self.players:
+            player_points = player.full_points
 
-    # def presente_winner(self, winner_list):
-    #     for winner in winner_list:
-    #         winner.money += winner.bet * 2
+            if player_points == dealer_points:
+                player.money += player.bet
+                print(MESSAGES.get("eq").format(player, player_points))
+                continue
+
+            if player_points > 21:
+                print_result(player, "You lose!", "lose")
+                continue
+
+            if player_points > dealer_points:
+                player.money += player.bet * 2
+                print_result(player, "You win!", "win")
+                continue
+
+            print_result(player, "You lose!", "lose")
 
     def play_with_dealer(self):
         while self.dealer.ask_card():
@@ -136,9 +148,14 @@ class Game:
         self.dealer.cards = []
         self.player.cards = []
 
+    def remove_bankrupts(self):
+        for player in self.players.copy():
+            if player.money <= 0:
+                print(f"Player {player.name} leaves the game")
+                self.remove_player(player)
+
     def start_game(self):
         message = MESSAGES.get('ask_start')
-        # TODO: max players count?
         if not self._ask_starting(message=message):
             exit(1)
 
@@ -152,8 +169,11 @@ class Game:
             # give the first cards to the players
             self.first_descr()
 
-            # print player cards after first deal
-            self.player.print_cards()
+            if self.player in self.players:
+                # print player cards after first deal
+                self.player.print_cards()
+            else:
+                print("You are watching a game of bots")
 
             # ask player about cards
             self.ask_cards()
@@ -162,16 +182,17 @@ class Game:
 
             self.check_winner()
 
-            if not self._ask_starting(MESSAGES.get("rerun")):
+            self.remove_bankrupts()
+
+            if self.player in self.players:
+                if not self._ask_starting(MESSAGES.get("rerun")):
+                    break
+
+            if len(self.players) == 0:
+                print("Game over!")
                 break
 
             # reset the participants' cards
             self.reset_cards()
 
-            # else TODO: change players pos
-            # TODO: check all players money (if I lose (remove me) and whatch how to play bots)
-
-            # if you want to continue game
-            # if not -> exit
-            # else: lancher() should be gotten out in outside function
-            # and start_game should be run by recursion (or while)
+            # TODO: change players position
