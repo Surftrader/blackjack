@@ -10,7 +10,7 @@ class AbstractPlayer(ABC):
         self.cards = []
         self.bet = 0
         self.full_points = 0
-        self.money = 50
+        self.money = 100
         self.name = ''
 
     def change_points(self):
@@ -44,9 +44,7 @@ class AbstractPlayer(ABC):
             print(cards[0])
 
     def print_cards(self):
-        print(self, "data")
-        # for card in self.cards:
-        #     print(card)
+        print(f"\n{self.name}'s cards")
         self.print_cards_horizontally(self.cards)
         print("Full points:", self.full_points)
 

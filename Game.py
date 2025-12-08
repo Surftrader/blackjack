@@ -13,6 +13,7 @@ class Game:
         self.player = None
         self.player_pos = None
         self.dealer = Player.Dealer()
+        self.dealer.name = "Dealer"
         self.all_players_count = 1
         self.deck = Deck()
         self.max_bet, self.min_bet = 20, 0
@@ -29,9 +30,9 @@ class Game:
     def _launching(self):
         while True:
             try:
-                print("The number of bots must be from 1 to 3")
+                print("The number of bots must be from 1 to 4")
                 bots_count = int(input('Hello, write bots count: '))
-                if bots_count <= self.max_pl_count - 1:
+                if bots_count <= self.max_pl_count:
                     break
             except ValueError:
                 continue
@@ -45,6 +46,8 @@ class Game:
             print(b, " is created")
 
         self.player = Player.Player()
+        name = input("What is your name: ")
+        self.player.name = name
         self.player_pos = random.randint(0, self.all_players_count)
         print("Your position:", self.player_pos)
         self.players.insert(self.player_pos, self.player)
@@ -105,7 +108,7 @@ class Game:
 
         if dealer_points > 21:
             # all win
-            print("Dealer is fall! All players in game are win!")
+            print("Dealer is fall!")
             for winner in self.players:
                 if winner.full_points <= 21:
                     winner.money += winner.bet * 2
@@ -118,7 +121,8 @@ class Game:
 
             if player_points == dealer_points:
                 player.money += player.bet
-                print(MESSAGES.get("eq").format(player, player_points))
+                print(MESSAGES.get("eq").format(
+                    player=player, points=player_points))
                 continue
 
             if player_points > 21:

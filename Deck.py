@@ -1,4 +1,5 @@
-from const import PRINTED, SUITS, RANKS
+from const import PRINTED, RANKS
+from Suits import Suits
 from itertools import product
 from random import shuffle
 
@@ -22,7 +23,7 @@ class Deck:
 
     def _generate_deck(self):
         cards = []
-        for suit, rank in product(SUITS, RANKS):
+        for suit, rank in product(Suits, RANKS):
             if rank == 'ace':
                 points = 11
             elif rank.isdigit():
